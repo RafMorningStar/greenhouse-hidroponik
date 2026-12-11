@@ -60,14 +60,6 @@ Rancangan alur penggunaan:
 
 Data disimpan dalam memori dan tidak dipertahankan setelah program ditutup.
 
-## Roadmap
-
-- [x] Menentukan studi kasus dan rancangan awal struktur data.
-- [ ] Pendampingan dan finalisasi rancangan.
-- [ ] Implementasi ADT Multi Linked List dan Binary Search Tree.
-- [ ] Implementasi fungsionalitas khusus dan menu console.
-- [ ] Pengujian program dan penyelesaian dokumentasi.
-
 ## Pengembang
 
 **Rafi Putra Effendi**  
