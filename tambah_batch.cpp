@@ -1,4 +1,5 @@
 #include <iostream>
+#include <string>
 #include "tambah_batch.h"
 #include "pengelolaan.h"
 
@@ -111,47 +112,208 @@ void tambahBatchDenganKapasitas(listGreenhouse &L, adrNodeBST &root){
     if (gh == nullptr) {
         cout << "Greenhouse dengan kode '" << kodeGH << "' tidak ditemukan." << endl;
     } else {
-        int sisaRak = hitungSisaRak(L, kodeGH);
+        int sisaRak = hitungSisaRak(gh);
         cout << "Sisa rak tersedia: " << sisaRak << endl;
 
         DataBatch dataBaru;
+        string strTanggalTanam;
+        string strBibit;
+        string strRak;
+
         cout << "Masukkan kode batch: ";
         cin >> dataBaru.kodeBatch;
         cout << "Masukkan jenis sayur: ";
         cin >> dataBaru.jenisSayur;
         cout << "Masukkan tanggal tanam (YYYYMMDD): ";
-        cin >> dataBaru.tanggalTanam;
+        cin >> strTanggalTanam;
         cout << "Masukkan jumlah bibit: ";
-        cin >> dataBaru.jumlahBibit;
+        cin >> strBibit;
         cout << "Masukkan jumlah rak yang dibutuhkan: ";
-        cin >> dataBaru.rakTerpakai;
+        cin >> strRak;
 
-        int umur = umurPanen(dataBaru.jenisSayur);
-        bool jadwalValid = false;
-
-        if (umur > 0) {
-            jadwalValid = tambahHari(dataBaru.tanggalTanam, umur, dataBaru.estimasiPanen);
-            if (!jadwalValid) {
-                cout << "Tanggal tanam tidak valid atau estimasi panen melewati tahun 9999." << endl;
+        bool bibitDigit = (strBibit.length() > 0);
+        int idx = 0;
+        while (idx < (int)strBibit.length()) {
+            if (strBibit[idx] < '0' || strBibit[idx] > '9') {
+                bibitDigit = false;
             }
-        } else {
-            cout << "Masukkan tanggal estimasi panen manual (YYYYMMDD): ";
-            cin >> dataBaru.estimasiPanen;
-            if (dataBaru.estimasiPanen < dataBaru.tanggalTanam) {
-                cout << "Tanggal estimasi panen tidak boleh mendahului tanggal tanam." << endl;
-            } else {
-                jadwalValid = true;
-            }
+            idx = idx + 1;
         }
 
-        if (jadwalValid) {
-            bool tersimpan = simpanBatch(L, root, kodeGH, dataBaru);
-            if (tersimpan) {
-                int sisaRakTerbaru = hitungSisaRak(L, kodeGH);
-                cout << "Batch berhasil ditambahkan." << endl;
-                cout << "Kode Batch      : " << dataBaru.kodeBatch << endl;
-                cout << "Estimasi Panen  : " << dataBaru.estimasiPanen << endl;
-                cout << "Sisa Rak Terbaru: " << sisaRakTerbaru << endl;
+        const int MAX_INT_VAL = 2147483647;
+        long long tempBibit = 0;
+        bool bibitOverflow = false;
+        idx = 0;
+        while (idx < (int)strBibit.length() && bibitDigit) {
+            int d = strBibit[idx] - '0';
+            if (tempBibit > (MAX_INT_VAL - d) / 10) {
+                bibitOverflow = true;
+            } else {
+                tempBibit = tempBibit * 10 + d;
+            }
+            idx = idx + 1;
+        }
+
+        bool rakDigit = (strRak.length() > 0);
+        idx = 0;
+        while (idx < (int)strRak.length()) {
+            if (strRak[idx] < '0' || strRak[idx] > '9') {
+                rakDigit = false;
+            }
+            idx = idx + 1;
+        }
+
+        long long tempRak = 0;
+        bool rakOverflow = false;
+        idx = 0;
+        while (idx < (int)strRak.length() && rakDigit) {
+            int d = strRak[idx] - '0';
+            if (tempRak > (MAX_INT_VAL - d) / 10) {
+                rakOverflow = true;
+            } else {
+                tempRak = tempRak * 10 + d;
+            }
+            idx = idx + 1;
+        }
+
+        if (!bibitDigit) {
+            cout << "Jumlah bibit harus berupa angka bulat positif tanpa karakter tambahan." << endl;
+        } else if (bibitOverflow || tempBibit <= 0) {
+            cout << "Jumlah bibit tidak valid atau melebihi batas int." << endl;
+        } else if (!rakDigit) {
+            cout << "Jumlah rak yang dibutuhkan harus berupa angka bulat positif tanpa karakter tambahan." << endl;
+        } else if (rakOverflow || tempRak <= 0) {
+            cout << "Jumlah rak yang dibutuhkan tidak valid atau melebihi batas int." << endl;
+        } else {
+            dataBaru.jumlahBibit = (int)tempBibit;
+            dataBaru.rakTerpakai = (int)tempRak;
+
+            bool tglTanamDigit = ((int)strTanggalTanam.length() == 8);
+            idx = 0;
+            while (idx < (int)strTanggalTanam.length()) {
+                if (strTanggalTanam[idx] < '0' || strTanggalTanam[idx] > '9') {
+                    tglTanamDigit = false;
+                }
+                idx = idx + 1;
+            }
+
+            int tglTanamAngka = 0;
+            bool tglTanamKalenderValid = false;
+            if (tglTanamDigit) {
+                tglTanamAngka = (strTanggalTanam[0] - '0') * 10000000
+                              + (strTanggalTanam[1] - '0') * 1000000
+                              + (strTanggalTanam[2] - '0') * 100000
+                              + (strTanggalTanam[3] - '0') * 10000
+                              + (strTanggalTanam[4] - '0') * 1000
+                              + (strTanggalTanam[5] - '0') * 100
+                              + (strTanggalTanam[6] - '0') * 10
+                              + (strTanggalTanam[7] - '0');
+
+                int thnT = tglTanamAngka / 10000;
+                int blnT = (tglTanamAngka / 100) % 100;
+                int hrT = tglTanamAngka % 100;
+                bool kabT = ((thnT % 400 == 0) || ((thnT % 4 == 0) && (thnT % 100 != 0)));
+                int maxHrT = 0;
+                if (blnT == 1 || blnT == 3 || blnT == 5 || blnT == 7 || blnT == 8 || blnT == 10 || blnT == 12) {
+                    maxHrT = 31;
+                } else if (blnT == 4 || blnT == 6 || blnT == 9 || blnT == 11) {
+                    maxHrT = 30;
+                } else if (blnT == 2) {
+                    if (kabT) {
+                        maxHrT = 29;
+                    } else {
+                        maxHrT = 28;
+                    }
+                }
+                if (thnT >= 1 && blnT >= 1 && blnT <= 12 && hrT >= 1 && hrT <= maxHrT) {
+                    tglTanamKalenderValid = true;
+                }
+            }
+
+            if (!tglTanamDigit || !tglTanamKalenderValid) {
+                cout << "Tanggal tanam tidak valid (gunakan format YYYYMMDD dengan tanggal kalender yang ada)." << endl;
+            } else {
+                dataBaru.tanggalTanam = tglTanamAngka;
+                int umur = umurPanen(dataBaru.jenisSayur);
+                bool jadwalValid = false;
+
+                if (umur > 0) {
+                    jadwalValid = tambahHari(dataBaru.tanggalTanam, umur, dataBaru.estimasiPanen);
+                    if (!jadwalValid) {
+                        cout << "Estimasi panen melewati tahun 9999." << endl;
+                    }
+                } else {
+                    string strEstimasi;
+                    cout << "Masukkan tanggal estimasi panen manual (YYYYMMDD): ";
+                    cin >> strEstimasi;
+
+                    bool estDigit = ((int)strEstimasi.length() == 8);
+                    idx = 0;
+                    while (idx < (int)strEstimasi.length()) {
+                        if (strEstimasi[idx] < '0' || strEstimasi[idx] > '9') {
+                            estDigit = false;
+                        }
+                        idx = idx + 1;
+                    }
+
+                    int estAngka = 0;
+                    bool estKalenderValid = false;
+                    if (estDigit) {
+                        estAngka = (strEstimasi[0] - '0') * 10000000
+                                 + (strEstimasi[1] - '0') * 1000000
+                                 + (strEstimasi[2] - '0') * 100000
+                                 + (strEstimasi[3] - '0') * 10000
+                                 + (strEstimasi[4] - '0') * 1000
+                                 + (strEstimasi[5] - '0') * 100
+                                 + (strEstimasi[6] - '0') * 10
+                                 + (strEstimasi[7] - '0');
+
+                        int thnE = estAngka / 10000;
+                        int blnE = (estAngka / 100) % 100;
+                        int hrE = estAngka % 100;
+                        bool kabE = ((thnE % 400 == 0) || ((thnE % 4 == 0) && (thnE % 100 != 0)));
+                        int maxHrE = 0;
+                        if (blnE == 1 || blnE == 3 || blnE == 5 || blnE == 7 || blnE == 8 || blnE == 10 || blnE == 12) {
+                            maxHrE = 31;
+                        } else if (blnE == 4 || blnE == 6 || blnE == 9 || blnE == 11) {
+                            maxHrE = 30;
+                        } else if (blnE == 2) {
+                            if (kabE) {
+                                maxHrE = 29;
+                            } else {
+                                maxHrE = 28;
+                            }
+                        }
+                        if (thnE >= 1 && blnE >= 1 && blnE <= 12 && hrE >= 1 && hrE <= maxHrE) {
+                            estKalenderValid = true;
+                        }
+                    }
+
+                    if (!estDigit || !estKalenderValid) {
+                        cout << "Tanggal estimasi panen manual tidak valid (gunakan format YYYYMMDD dengan tanggal kalender yang ada)." << endl;
+                    } else if (estAngka < dataBaru.tanggalTanam) {
+                        cout << "Tanggal estimasi panen tidak boleh mendahului tanggal tanam." << endl;
+                    } else {
+                        dataBaru.estimasiPanen = estAngka;
+                        jadwalValid = true;
+                    }
+                }
+
+                if (jadwalValid) {
+                    int sisaRakCek = hitungSisaRak(gh);
+                    if (dataBaru.rakTerpakai > sisaRakCek) {
+                        cout << "Jumlah rak yang dibutuhkan melebihi sisa rak tersedia (" << sisaRakCek << ")." << endl;
+                    } else {
+                        bool tersimpan = simpanBatch(L, root, kodeGH, dataBaru);
+                        if (tersimpan) {
+                            int sisaRakTerbaru = hitungSisaRak(gh);
+                            cout << "Batch berhasil ditambahkan." << endl;
+                            cout << "Kode Batch      : " << dataBaru.kodeBatch << endl;
+                            cout << "Estimasi Panen  : " << dataBaru.estimasiPanen << endl;
+                            cout << "Sisa Rak Terbaru: " << sisaRakTerbaru << endl;
+                        }
+                    }
+                }
             }
         }
     }
