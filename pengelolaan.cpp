@@ -67,15 +67,89 @@ bool simpanBatch(listGreenhouse &L, adrNodeBST &root, string kodeGH, DataBatch d
 bool hapusBatchAktif(listGreenhouse &L, adrNodeBST &root, string kodeBatch){
 	// I.S. Terdefinisi MLL L dan BST root yang sudah diinisialisasi serta kodeBatch yang akan dihapus.
 	// F.S. Mengembalikan true jika batch dan jadwalnya dihapus tanpa mencatat panen, atau false tanpa perubahan jika salah satunya tidak ditemukan.
+	adrGreenHouse p;
+	adrBatch q;	
+
+	searchBatch(L, q, p, kodeBatch);
+	if (q == nullptr) {
+	    cout << "Batch " << kodeBatch << " tidak ditemukan." << endl;
+	    return false;
+	}
+	
+	if (!deleteNode(root, q->info.estimasiPanen, q->info.kodeBatch)) {
+	    cout << "Jadwal panen untuk batch " << kodeBatch << " tidak ditemukan di BST. Batch tidak dihapus." << endl;
+	    return false;
+	}
+	
+	deleteBatch(p, q);
+	return true;
+	
 }
 
 bool hapusGreenhouseAktif(listGreenhouse &L, adrNodeBST &root, string kodeGH){
 	// I.S. Terdefinisi MLL L, BST root, dan kodeGH tujuan. Pengguna sudah menyetujui penghapusan jika greenhouse berisi batch.
 	// F.S. Mengembalikan true jika greenhouse, batch miliknya, dan semua jadwal terkait dihapus, atau false tanpa perubahan jika greenhouse atau salah satu jadwalnya tidak ditemukan.
+	adrGreenHouse p;
+	adrBatch q;	
+	bool semuaAda = true;
+
+	p = searchGreenHouse(L, kodeGH);
+	if (p == nullptr){
+		cout << "Greenhouse " << kodeGH << " tidak ditemukan." << endl;
+		return false;
+	}
+
+	q = p->firstBatch;
+	while (q != nullptr && semuaAda) {
+	    if (searchNode(root, q->info.estimasiPanen, q->info.kodeBatch) == nullptr) {
+	        cout << "Greenhouse " << kodeGH << " tidak dihapus: jadwal panen untuk batch "
+	             << q->info.kodeBatch << " tidak ditemukan di BST." << endl;
+	        semuaAda = false;
+	    }
+	    q = q->next;
+	}
+	
+	if (!semuaAda) {
+	    return false;
+	}
+
+	q = p->firstBatch;
+	while (q != nullptr) {
+	    deleteNode(root, q->info.estimasiPanen, q->info.kodeBatch);
+	    q = q->next;
+	}
+	
+	deleteGreenHouse(L, p);
+
+	return true;
 }
 
-bool panenBatch(listGreenhouse &L, adrNodeBST &root, string kodeBatch,
-		float hasilKg, CatatanPanen riwayatPanen[], int &jumlahCatatan, int kapasitasCatatan){
+bool panenBatch(listGreenhouse &L, adrNodeBST &root, string kodeBatch, float hasilKg, CatatanPanen riwayatPanen[], int &jumlahCatatan, int kapasitasCatatan){
 	// I.S. Terdefinisi MLL L, BST root, kodeBatch, hasilKg, serta array riwayatPanen berkapasitas kapasitasCatatan dengan jumlahCatatan entri terisi.
 	// F.S. Mengembalikan true jika batch dan jadwalnya dihapus, catatan ditambahkan, dan jumlahCatatan bertambah satu; atau false tanpa perubahan jika panen ditolak.
+	adrBatch q;
+	adrGreenHouse p;
+	if (hasilKg < 0.0) {
+		cout << "Hasil panen tidak boleh kurang dari 0 kg." << endl;
+		return false;
+	}
+	if (riwayatPanen == nullptr || jumlahCatatan < 0 || jumlahCatatan >= kapasitasCatatan) {
+		cout << "Riwayat panen tidak memiliki slot yang bisa dipakai." << endl;
+		return false;
+	}
+	
+	searchBatch(L, q, p, kodeBatch);
+	if (q == nullptr) {
+		cout << "Batch " << kodeBatch << " tidak ditemukan." << endl;
+		return false;
+	}
+	CatatanPanen catatan{q->info.kodeBatch, p->info.kodeGH, q->info.jenisSayur, hasilKg};
+	if (!lepasBatchDanJadwal(p, q, root)) {
+		cout << "Jadwal panen untuk batch " << kodeBatch << " tidak ditemukan di BST. Panen tidak dicatat." << endl;
+		return false;
+	}
+	riwayatPanen[jumlahCatatan] = catatan;
+	jumlahCatatan += 1;
+
+	return true;	
 }
