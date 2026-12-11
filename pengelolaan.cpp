@@ -124,6 +124,16 @@ bool hapusGreenhouseAktif(listGreenhouse &L, adrNodeBST &root, string kodeGH){
 	return true;
 }
 
+static bool lepasBatchDanJadwal(adrGreenHouse p, adrBatch q, adrNodeBST &root){
+	// I.S. Terdefinisi batch q milik greenhouse p dan BST root yang sudah diinisialisasi.
+	// F.S. Menghapus jadwal dan batch q, atau mengembalikan false tanpa perubahan jika jadwal tidak ditemukan.
+	if (!deleteNode(root, q->info.estimasiPanen, q->info.kodeBatch)) {
+		return false;
+	}
+	deleteBatch(p, q);
+	return true;
+}
+
 bool panenBatch(listGreenhouse &L, adrNodeBST &root, string kodeBatch, float hasilKg, CatatanPanen riwayatPanen[], int &jumlahCatatan, int kapasitasCatatan){
 	// I.S. Terdefinisi MLL L, BST root, kodeBatch, hasilKg, serta array riwayatPanen berkapasitas kapasitasCatatan dengan jumlahCatatan entri terisi.
 	// F.S. Mengembalikan true jika batch dan jadwalnya dihapus, catatan ditambahkan, dan jumlahCatatan bertambah satu; atau false tanpa perubahan jika panen ditolak.
