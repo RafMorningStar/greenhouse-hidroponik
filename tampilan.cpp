@@ -11,6 +11,8 @@ struct RekapSayur {
 };
 
 static string toLowerStr(string s) {
+    // I.S. Terdefinisi string s yang mungkin kosong.
+    // F.S. Mengembalikan salinan s dengan huruf A-Z diubah menjadi a-z dan karakter lain tetap.
     for (int i = 0; i < (int)s.length(); i++) {
         if (s[i] >= 'A' && s[i] <= 'Z') {
             s[i] = s[i] - 'A' + 'a';
@@ -61,20 +63,20 @@ static void tambahRekap(adrRekapSayur &daftar, string jenis, int jumlahBibit) {
     string kunciBaru = toLowerStr(jenis);
     adrRekapSayur curr = daftar;
 
-    while (curr != nullptr) {
-        if (curr->kunci == kunciBaru) {
-            curr->jumlahBibit += jumlahBibit;
-            return;
-        }
+    while (curr != nullptr && curr->kunci != kunciBaru) {
         curr = curr->next;
     }
 
-    adrRekapSayur baru = new RekapSayur;
-    baru->jenis = jenis;
-    baru->kunci = kunciBaru;
-    baru->jumlahBibit = jumlahBibit;
-    baru->next = daftar;
-    daftar = baru;
+    if (curr != nullptr) {
+        curr->jumlahBibit += jumlahBibit;
+    } else {
+        adrRekapSayur baru = new RekapSayur;
+        baru->jenis = jenis;
+        baru->kunci = kunciBaru;
+        baru->jumlahBibit = jumlahBibit;
+        baru->next = daftar;
+        daftar = baru;
+    }
 }
 
 static long long hitungBibitGreenhouse(adrGreenHouse p) {
