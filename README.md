@@ -6,7 +6,7 @@ Tugas Besar Struktur Data, kelompok fih, IF-49-10, Telkom University. Aplikasi c
 
 - Rafi Putra Effendi (103012500334)
 - Salsabila Ramadhina Danisti (103012500210)
-- Rakha (103012500029)
+- Rakha Rizqullah Siregar (103012500029)
 
 ## Menjalankan program
 
