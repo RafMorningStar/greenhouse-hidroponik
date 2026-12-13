@@ -43,7 +43,7 @@ Program menghitung estimasi dari tanggal tanam untuk Bayam (30 hari), Kangkung (
 
 `mll.cpp` menyimpan greenhouse dalam doubly linked list. Setiap greenhouse memiliki list batch sendiri (MLL-00). Greenhouse baru masuk di depan, batch baru masuk di belakang. `bst.cpp` mengurutkan jadwal berdasarkan estimasi panen, lalu kode batch jika tanggalnya sama. `pengelolaan.cpp` menjaga agar setiap batch aktif memiliki tepat satu jadwal. Saat panen, program menyalin data batch sebelum menghapusnya dan menambahkan catatan hanya setelah penghapusan berhasil.
 
-`main.cpp` menyimpan data sesi dan mengarahkan pilihan ke modul `menu_*.cpp`, `tampilan.cpp` dan `data_demo.cpp`. `input.cpp` menangani input bersama. Form tambah batch dan pemeriksaan tanggal ada di `tambah_batch.cpp`.
+`main.cpp` menyimpan data sesi dan mengarahkan pilihan ke `menu.cpp`, `tampilan.cpp` dan `data_demo.cpp`. Form tambah batch dan pemeriksaan tanggal ada di `tambah_batch.cpp`.
 
 Jalankan `python3 tests/test_menu.py` untuk membangun executable sementara dengan GCC, AddressSanitizer dan UndefinedBehaviorSanitizer, lalu menguji menu melalui input console. Python hanya diperlukan untuk tes.
 
