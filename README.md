@@ -1,71 +1,52 @@
 # Greenhouse Hidroponik
 
-Greenhouse Hidroponik adalah proyek aplikasi berbasis console menggunakan C++ untuk mengelola greenhouse, batch tanam, dan jadwal panen pada usaha hidroponik. Proyek ini dikembangkan sebagai Tugas Besar mata kuliah Struktur Data di Telkom University dengan menerapkan Multi Linked List (MLL-00) dan Binary Search Tree (BST).
+Tugas Besar Struktur Data, kelompok fih, IF-49-10, Telkom University. Aplikasi console C++11 ini menyimpan greenhouse, batch aktif, jadwal dan riwayat panen selama satu sesi. Saat program ditutup, semua data dilepas.
 
-**Status:** Tahap perancangan. Implementasi dan pengujian program belum selesai.
+## Anggota kelompok
 
-## Fitur
+- Rafi Putra Effendi (103012500334)
+- Salsabila Ramadhina Danisti (103012500210)
+- Rakha Rizqullah Siregar (103012500029)
 
-Fitur yang direncanakan:
+## Menjalankan program
 
-- Menambah, mencari, menampilkan, dan menghapus data greenhouse serta batch tanam.
-- Menambah batch tanam dengan validasi sisa kapasitas rak greenhouse.
-- Menampilkan batch yang diperkirakan siap panen sebelum tanggal tertentu.
-- Mencatat hasil panen dalam kilogram dan menghapus batch yang telah dipanen dari MLL dan BST.
-- Menampilkan greenhouse dengan total bibit terbanyak dan jenis sayur dengan total bibit aktif terbanyak.
-- Menampilkan traversal in-order, pre-order, dan post-order, serta informasi minimum, maksimum, tinggi, dan jumlah node BST.
+Dari folder proyek, jalankan:
 
-## Struktur Data
-
-| Struktur data | Penggunaan |
-| --- | --- |
-| Multi Linked List (MLL-00) | Menyimpan greenhouse sebagai parent dan batch tanam sebagai child dengan relasi 1:N. List parent dan setiap list child menggunakan doubly linked list. |
-| Binary Search Tree (BST) | Mengindeks jadwal panen berdasarkan tanggal estimasi dalam format `YYYYMMDD`. Kode batch menjadi pembeda ketika tanggal sama. |
-| Array | Menyimpan hingga 100 catatan hasil panen selama program berjalan. |
-
-Setiap batch aktif memiliki satu entri jadwal pada BST. Penambahan dan penghapusan batch dilakukan dengan menjaga konsistensi kedua struktur data. Data lengkap batch disimpan di MLL, sedangkan node BST menyimpan tanggal estimasi panen dan kode batch.
-
-## Instalasi
-
-### Prasyarat
-
-- Compiler C++ yang mendukung C++11 atau versi lebih baru, misalnya GCC (`g++`).
-- Git untuk mengunduh repository.
-
-### Kompilasi
-
-Program masih dalam tahap perancangan. Setelah implementasi tersedia, clone repository dan masuk ke direktori proyek. Jika seluruh file `.cpp` berada pada direktori utama, program dapat dikompilasi dengan perintah berikut:
-
-```bash
-g++ -std=c++11 *.cpp -o greenhouse
-```
-
-Instruksi kompilasi akan disesuaikan dengan struktur file akhir.
-
-## Penggunaan
-
-Setelah berhasil dikompilasi, jalankan program:
-
-```bash
+```sh
+g++ -std=c++11 -Wall -Wextra -Werror -pedantic *.cpp -o greenhouse
 ./greenhouse
 ```
 
-Rancangan alur penggunaan:
+Masukkan satu jawaban per baris. Kode greenhouse, kode batch dan jenis sayur ditulis tanpa spasi. Lokasi boleh berisi spasi. Gunakan `YYYYMMDD` untuk tanggal dan titik untuk berat desimal, misalnya `1.5`. Pilih `0` untuk kembali dari submenu atau keluar dari menu utama.
 
-1. Tambahkan greenhouse beserta lokasi dan kapasitas raknya.
-2. Tambahkan batch tanam pada greenhouse yang dipilih dengan memasukkan jumlah bibit, kebutuhan rak, tanggal tanam, dan estimasi panen.
-3. Telusuri jadwal panen berdasarkan tanggal yang diinginkan.
-4. Catat hasil panen batch dalam kilogram.
-5. Lihat statistik greenhouse dan jenis sayur.
+| Menu | Operasi |
+|---|---|
+| 1. Kelola Greenhouse | Tambah, cari, tampilkan, hapus dan hitung batch. Penghapusan greenhouse berisi batch memerlukan jawaban `y` atau `Y`. |
+| 2. Kelola Batch Tanam | Tambah, cari, tampilkan, hapus tanpa mencatat panen, periksa relasi dan hitung pemilik. |
+| 3. Jadwal Panen | Tampilkan jadwal yang lebih awal dari tanggal batas. Tanggal batas tidak ikut ditampilkan. |
+| 4. Proses Panen | Catat hasil mulai dari 0 kg dan lihat riwayat. Jika 100 slot sudah terisi, batch berikutnya tetap aktif. |
+| 5. Statistik Tanaman | Tampilkan semua greenhouse dan jenis sayur dengan total bibit aktif tertinggi. |
+| 6. Operasi dan Informasi BST | Cari pasangan tanggal dan kode batch, telusuri pohon atau lihat minimum, maksimum, tinggi dalam sisi dan jumlah node. |
+| 7. Muat Data Demo | Muat dua greenhouse dan tiga batch jika data dan riwayat masih kosong. |
 
-Data disimpan dalam memori dan tidak dipertahankan setelah program ditutup.
+Program menghitung estimasi dari tanggal tanam untuk Bayam (30 hari), Kangkung (25 hari) dan Pakcoy (35 hari). Untuk jenis lain, masukkan estimasi manual yang tidak mendahului tanggal tanam.
 
-## Pengembang
+## Demo kapasitas rak
 
-**Rafi Putra Effendi**  
-S1 Informatika, Fakultas Informatika, Telkom University  
-Kelas IF-49-REG10 · Semester Ganjil 2026/2027
+1. Pilih `7`, lalu `5`. GH01 memiliki 100 bibit. Kangkung memiliki 120 bibit di seluruh greenhouse.
+2. Pilih `3` dan masukkan `20261213`. B02 dan B03 muncul dengan jadwal `20261212`. B04 tepat pada tanggal batas, jadi tidak muncul.
+3. Pilih `2`, lalu `1`. Masukkan `GH01`, `B05`, `Bayam`, `20261201`, `20`, `2` berurutan. Program menolak B05 karena hanya satu rak tersisa. Kembali dengan `0`.
+4. Pilih `4`, lalu `1`. Panen `B02` dengan hasil `1.5`. Pilih `2` untuk memeriksa riwayat, lalu `0` untuk kembali. GH01 sekarang memiliki tiga rak kosong dan jadwal B03 tetap ada.
+5. Ulangi langkah 3. B05 masuk dengan estimasi `20261231` dan satu rak tersisa.
 
-## Lisensi
+## Struktur data dan pengujian
 
-Lisensi proyek belum ditetapkan.
+`mll.cpp` menyimpan greenhouse dalam doubly linked list. Setiap greenhouse memiliki list batch sendiri (MLL-00). Greenhouse baru masuk di depan, batch baru masuk di belakang. `bst.cpp` mengurutkan jadwal berdasarkan estimasi panen, lalu kode batch jika tanggalnya sama. `pengelolaan.cpp` menjaga agar setiap batch aktif memiliki tepat satu jadwal. Saat panen, program menyalin data batch sebelum menghapusnya dan menambahkan catatan hanya setelah penghapusan berhasil.
+
+`main.cpp` menyimpan data sesi dan mengarahkan pilihan ke modul `menu_*.cpp`, `tampilan.cpp` dan `data_demo.cpp`. `input.cpp` menangani input bersama. Form tambah batch dan pemeriksaan tanggal ada di `tambah_batch.cpp`.
+
+Jalankan `python3 tests/test_menu.py` untuk membangun executable sementara dengan GCC, AddressSanitizer dan UndefinedBehaviorSanitizer, lalu menguji menu melalui input console. Python hanya diperlukan untuk tes.
+
+## Catatan pengembangan
+
+Tim menggunakan prototipe lokal berbantuan AI sebagai dasar integrasi menu dan pengujian. Riwayat perubahan dan hasil pengujian tiap modul dapat ditinjau terpisah dari prototipe.
